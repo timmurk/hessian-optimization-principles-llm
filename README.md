@@ -30,7 +30,7 @@ self-contained notebook and a README that shows the figures of a finished run.
 | 1 | [`01_pullback_fisher`](01_pullback_fisher) | How good is $\tfrac12 v^\top K v$ as a KL predictor, how low is the rank of $K$, which tokens the prediction reads from, and can $K$ rank token updates and quantization errors? | results |
 | 2 | [`02_cma_es`](02_cma_es) | Does CMA-ES, which estimates an inverse Hessian from samples alone, rediscover $K$? Does starting it from $K^{-1}$ help? | results |
 | 3 | `03_kv_cache` | Fisher-weighted KV-cache eviction, quantization and low rank, against StreamingLLM, H2O, SnapKV and KIVI | planned |
-| 4 | `04_mixed_precision` | Geometry-guided bit allocation for weight quantization (RTN / GPTQ), across budgets and models | planned |
+| 4 | [`04_mixed_precision`](04_mixed_precision) | Which weight matrices to keep in 8 bits: bit allocation by $\tfrac12\delta^\top K\delta$ against simpler rules, across budgets | results (RTN, one model) |
 | 5 | [`05_distillation`](05_distillation) | Forward, reverse and skew KL for distilling small students; later with per-token curvature weights | first run: training failed, being fixed |
 
 ## Results so far
@@ -54,6 +54,13 @@ All on `Qwen/Qwen2.5-0.5B` on a Kaggle T4, with 95% bootstrap intervals over pro
 - **Warm start.** Starting from $K^{-1}$ saves 22% of the evaluations; starting from $K$ itself costs 142% more.
 - **Changing the model's answer.** Searching in the top eigenvectors of $K$ finds a change of the top token with a
   17% smaller KL than PCA or random subspaces. The analytic step in the metric $K$ is as good as CMA-ES.
+
+**Experiment 4**
+- **Accuracy of the score.** Rounding one unit to 4 bits, $\tfrac12\delta^\top K\delta$ predicts the exact KL with
+  Spearman 0.996 over 96 units; $\Vert\delta\Vert^2$ reaches 0.63.
+- **Bit allocation.** At 4.5 bits per weight, allocating by this score closes 57% (WikiText-2) and 62% (C4) of the
+  perplexity gap between 4 bits and fp32. The $\Vert\delta\Vert^2$ rule closes 44% and 48%. It wins at every
+  budget from 4.25 to 6 bits and on every calibration resample.
 
 **Experiment 5**
 - **Toy problem.** On a two-mode teacher, the six losses split into the textbook mass-covering and mode-seeking
