@@ -5,9 +5,9 @@ Experiments on the second-order geometry of language-model predictions. They acc
 
 Move a hidden state $h_l$ at layer $l$ by a small vector $v$. To second order, the next-token distribution changes by
 
-$$
+```math
 \mathrm{KL}\big(p \,\|\, p(h_l + v)\big) \approx \tfrac12\, v^\top K_l\, v, \qquad K_l = J_l^\top F(p)\, J_l ,
-$$
+```
 
 where:
 
@@ -45,7 +45,7 @@ All on `Qwen/Qwen2.5-0.5B` on a Kaggle T4, with 95% bootstrap intervals over pro
 - **Anisotropy.** At equal norm, a step inside the top-16 eigenvectors changes the prediction $3.4 \cdot 10^4$ times
   more than a step orthogonal to them.
 - **Quantization.** For 4-bit rounding of 168 weight matrices, $\tfrac12\delta^\top K\delta$ ranks the real damage
-  with Spearman 0.997. The squared error $\|\delta\|^2$ reaches 0.70.
+  with Spearman 0.997. The squared error $\Vert \delta\Vert ^2$ reaches 0.70.
 
 **Experiment 2**
 - **What CMA-ES learns.** Starting from $C = I$, CMA-ES makes its covariance markedly more like $K^{-1}$. At the

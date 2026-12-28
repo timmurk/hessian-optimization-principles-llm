@@ -39,28 +39,28 @@ the Hessian" looks like at this dimension and stopping point.
 
 **Problems.**
 - For each context and layer, $U$ holds the top 16 eigenvectors of $K_l$.
-- A hidden target $w^*$ is placed at a KL distance of $10^{-3}$ … $1$. Every eigen-direction carries the same share
+- A hidden target $w^{\ast}$ is placed at a KL distance of $10^{-3}$ … $1$. Every eigen-direction carries the same share
   of that distance.
-- CMA-ES minimises $f(w) = \mathrm{KL}(q^* \,\|\, p(h_l + Uw))$ with $q^* = p(h_l + Uw^*)$, from $w = 0$ until
+- CMA-ES minimises $f(w) = \mathrm{KL}(q^{\ast}  \Vert   p(h_l + Uw))$ with $q^{\ast} = p(h_l + Uw^{\ast})$, from $w = 0$ until
   $f \le 10^{-4} f(0)$.
 
-At the minimum, the Hessian is exactly $H^* = U^\top K_l(h_l + Uw^*)\,U$. Its counterpart at the start is
-$H_0 = U^\top K_l(h_l)\,U$.
+At the minimum, the Hessian is exactly $H^{\ast} = U^\top K_l(h_l + Uw^{\ast}) U$. Its counterpart at the start is
+$H_0 = U^\top K_l(h_l) U$.
 
 In total: 6 contexts × 3 layers × 4 distances × 4 starts × 2 seeds = 576 runs, and every run reached the target.
 
 ![Learning K](figures/learning_K.png)
 
-*Left:* log10 cond$(C^{1/2}H^*C^{1/2})$ along the run, start $C = I$, median and interquartile range; dashed line:
+*Left:* log10 cond$(C^{1/2}H^{\ast}C^{1/2})$ along the run, start $C = I$, median and interquartile range; dashed line:
 the positive control.
 
-*Middle:* the same at the start, and at the end measured against $H^*$ and against $H_0$.
+*Middle:* the same at the start, and at the end measured against $H^{\ast}$ and against $H_0$.
 
-*Right:* one problem, the curvature CMA-ES has learned along each eigenvector of $H^*$, against its eigenvalue.
+*Right:* one problem, the curvature CMA-ES has learned along each eigenvector of $H^{\ast}$, against its eigenvalue.
 
 Start $C = I$, median [95% CI] over contexts and seeds:
 
-| layer | KL distance | at the start | end, vs $H^*$ | end, vs $H_0$ |
+| layer | KL distance | at the start | end, vs $H^{\ast}$ | end, vs $H_0$ |
 |---|---|---|---|---|
 | 5 | 1e-3 | 2.21 [1.99, 2.43] | 1.35 [1.29, 1.49] | 1.37 [1.31, 1.70] |
 | 5 | 1 | 2.62 [2.38, 2.99] | 1.71 [1.57, 1.99] | 2.34 [2.22, 2.95] |
@@ -75,9 +75,9 @@ What this shows:
 - **CMA-ES ends where it ends on an exact quadratic.** Its covariance comes out as close to $K^{-1}$ as it gets on
   the positive control: log10 cond 1.33–1.71 at the end, against 1.32 for the control.
 - **What it learns is $K$ at the target.** At small distances, $K$ at the target and $K$ at the start are the same
-  thing. At a distance of 1, $C$ matches $K(w^*)$ better than $K(h_l)$: the difference in log10 cond is
+  thing. At a distance of 1, $C$ matches $K(w^{\ast})$ better than $K(h_l)$: the difference in log10 cond is
   −0.55 [−0.68, −0.41]. The search learns the curvature of the place it converges to, as the theory says.
-- **The learned spectrum is compressed.** In the example on the right it is ordered like the eigenvalues of $H^*$,
+- **The learned spectrum is compressed.** In the example on the right it is ordered like the eigenvalues of $H^{\ast}$,
   but flatter: at this stopping point CMA-ES has absorbed only part of the spread.
 
 The pre-declared criterion for H1 was that more than half of the starting log condition is removed. It fails, at
@@ -177,7 +177,7 @@ Bit allocation needs real sensitivity scores and a search that keeps the budget 
 
 | | hypothesis | verdict |
 |---|---|---|
-| H1 | From $C = I$, CMA-ES removes more than half of log cond, and at the largest distance ends closer to $K(w^*)$ than to $K(h_l)$ | not supported: the second half holds, the first fails (0.35, see above) |
+| H1 | From $C = I$, CMA-ES removes more than half of log cond, and at the largest distance ends closer to $K(w^{\ast})$ than to $K(h_l)$ | not supported: the second half holds, the first fails (0.35, see above) |
 | H2 | $K^{-1}$ start needs fewer evaluations than $I$; $K$ start needs more | **supported** |
 | H3 | The top-$K$ subspace beats PCA and random subspaces in the flip task | **supported** |
 | H4 | On the deepest layer the K step is as good as CMA-ES; on the earliest, CMA-ES is better | not supported: no difference on layer 5, CMA-ES 1.4% better on layer 18 |

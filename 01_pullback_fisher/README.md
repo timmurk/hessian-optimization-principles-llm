@@ -15,7 +15,7 @@ pass that can restart from any layer, the matrix-free operator, the spectrum, th
 Let $f$ be everything after layer $l$, with logits $z = f(h)$. Then $K_l v = J^\top F(p) J v$ is computed in three
 steps:
 1. `jvp` gives $u = Jv$;
-2. the softmax Fisher acts as $F(p)u = p \odot u - p\,(p^\top u)$;
+2. the softmax Fisher acts as $F(p)u = p \odot u - p (p^\top u)$;
 3. a `vjp` pulls the result back.
 
 `quad(v)` needs the `jvp` alone, since $v^\top K v = u^\top F(p) u$.
@@ -53,16 +53,16 @@ distribution in float64, as the notebook does. A float32 softmax over the 152k-t
 ## Spectrum and effective rank
 
 - **Top eigenvalues:** the 16 largest come from subspace iteration.
-- **Traces:** $\mathrm{tr}\,K$ and $\mathrm{tr}\,K^2$ come from Hutch++. It is exact on the top-16 subspace and uses
+- **Traces:** $\mathrm{tr} K$ and $\mathrm{tr} K^2$ come from Hutch++. It is exact on the top-16 subspace and uses
   Hutchinson's estimator on the rest.
-- **Effective rank:** $r_\mathrm{eff} = (\mathrm{tr}\,K)^2/\mathrm{tr}\,K^2$.
+- **Effective rank:** $r_\mathrm{eff} = (\mathrm{tr} K)^2/\mathrm{tr} K^2$.
 
 ![Spectrum](figures/spectrum.png)
 
 | layer | 0 | 5 | 9 | 14 | 18 | 23 |
 |---|---|---|---|---|---|---|
 | $r_\mathrm{eff}$, median [95% CI] | 5.1 [3.2, 9.5] | 4.4 [2.4, 10.5] | 4.6 [4.1, 12.3] | 5.0 [4.1, 22.3] | 9.0 [5.2, 46.3] | 16.6 [5.6, 65.5] |
-| share of $\mathrm{tr}\,K$ in the top 16 | 0.91 | 0.92 | 0.91 | 0.90 | 0.81 | 0.66 |
+| share of $\mathrm{tr} K$ in the top 16 | 0.91 | 0.92 | 0.91 | 0.90 | 0.81 | 0.66 |
 
 The state has about 39k numbers, yet the prediction depends on a handful of directions. Only near the output does
 the rank grow.
@@ -81,7 +81,7 @@ the median KL outside.
 
 ## Which earlier tokens the prediction reads from
 
-The curvature on token $s$ is $\kappa_{l,s} = \mathbb E_{y\sim p}\,\| P_s J_l^\top (e_y - p) \|^2$, where $P_s$ keeps
+The curvature on token $s$ is $\kappa_{l,s} = \mathbb E_{y\sim p} \Vert  P_s J_l^\top (e_y - p) \Vert ^2$, where $P_s$ keeps
 only position $s$. It is estimated in two parts:
 - the 16 most likely labels are summed exactly;
 - the rest of the probability mass is sampled.
@@ -120,7 +120,7 @@ The damage is the KL of the next-token prediction.
 Quantizing a weight matrix to 4 bits (RTN, groups of 128) changes its block's output by $\delta$. Two predicted
 damages are compared against the exact KL of the prediction:
 - $\tfrac12 \delta^\top K_{l+1} \delta$, with $K$ taken at the next block;
-- the plain squared error $\|\delta\|^2$.
+- the plain squared error $\Vert \delta\Vert ^2$.
 
 ![Quantization bridge](figures/quantization_bridge.png)
 
