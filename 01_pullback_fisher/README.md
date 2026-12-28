@@ -48,7 +48,7 @@ The fewer blocks remain after the layer, the larger the region where the quadrat
 
 **The KL at $v = 0$ is about $10^{-17}$.** This is the numerical floor. It requires normalising the reference
 distribution in float64, as the notebook does. A float32 softmax over the 152k-token vocabulary leaves a floor of
-~$10^{-5}$, which shows up as a fake plateau on the left of this plot.
+about $10^{-5}$, which shows up as a fake plateau on the left of this plot.
 
 ## Spectrum and effective rank
 
