@@ -31,7 +31,7 @@ self-contained notebook and a README that shows the figures of a finished run.
 | 2 | [`02_cma_es`](02_cma_es) | Does CMA-ES, which estimates an inverse Hessian from samples alone, rediscover $K$? Does starting it from $K^{-1}$ help? | results |
 | 3 | `03_kv_cache` | Fisher-weighted KV-cache eviction, quantization and low rank, against StreamingLLM, H2O, SnapKV and KIVI | planned |
 | 4 | `04_mixed_precision` | Geometry-guided bit allocation for weight quantization (RTN / GPTQ), across budgets and models | planned |
-| 5 | `05_distillation` | Forward, reverse and skew KL for distilling small students, with per-token curvature weights | planned |
+| 5 | [`05_distillation`](05_distillation) | Forward, reverse and skew KL for distilling small students; later with per-token curvature weights | first run: training failed, being fixed |
 
 ## Results so far
 
@@ -54,6 +54,13 @@ All on `Qwen/Qwen2.5-0.5B` on a Kaggle T4, with 95% bootstrap intervals over pro
 - **Warm start.** Starting from $K^{-1}$ saves 22% of the evaluations; starting from $K$ itself costs 142% more.
 - **Changing the model's answer.** Searching in the top eigenvectors of $K$ finds a change of the top token with a
   17% smaller KL than PCA or random subspaces. The analytic step in the metric $K$ is as good as CMA-ES.
+
+**Experiment 5**
+- **Toy problem.** On a two-mode teacher, the six losses split into the textbook mass-covering and mode-seeking
+  behaviour.
+- **First distillation run.** Distilling Qwen2.5-1.5B into Qwen2.5-0.5B made the student *worse* with every loss
+  (GSM8K 30% → 3–24%). The distillation term did not decrease during training, so the training setup is at fault,
+  not the losses. The run is kept as it is, and the fix is next.
 
 ## Shared protocol
 
