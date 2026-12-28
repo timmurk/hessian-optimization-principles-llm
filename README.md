@@ -1,0 +1,93 @@
+# Hessian optimization principles in LLMs
+
+Experiments on the second-order geometry of language-model predictions. They accompany the paper
+*Predictive Geometry of Hidden Trajectories in Transformers*.
+
+Move a hidden state $h_l$ at layer $l$ by a small vector $v$. To second order, the next-token distribution changes by
+
+$$
+\mathrm{KL}\big(p \,\|\, p(h_l + v)\big) \approx \tfrac12\, v^\top K_l\, v, \qquad K_l = J_l^\top F(p)\, J_l ,
+$$
+
+where:
+
+- $J_l$ is the Jacobian of everything after layer $l$;
+- $F(p) = \mathrm{diag}(p) - pp^\top$ is the Fisher information of the softmax.
+
+$K_l$ is the **pullback Fisher operator**. It is the Hessian of the KL at the current point and the Gauss-Newton part
+of the Hessian of the cross-entropy. It tells which directions of the hidden state the prediction can see, and how
+strongly. It is never built as a matrix: everything here only needs products $K_l v$, i.e. one `torch.func.jvp` and one
+`vjp`.
+
+This repository asks where that Hessian is useful in practice. Uses so far: probing, pruning, quantization,
+derivative-free search, KV-cache compression and distillation. Each directory is one experiment with a
+self-contained notebook and a README that shows the figures of a finished run.
+
+## Experiments
+
+| # | Directory | Question | Status |
+|---|---|---|---|
+| 1 | [`01_pullback_fisher`](01_pullback_fisher) | How good is $\tfrac12 v^\top K v$ as a KL predictor, how low is the rank of $K$, which tokens the prediction reads from, and can $K$ rank token updates and quantization errors? | results |
+| 2 | [`02_cma_es`](02_cma_es) | Does CMA-ES, which estimates an inverse Hessian from samples alone, rediscover $K$? Does starting it from $K^{-1}$ help? | results |
+| 3 | `03_kv_cache` | Fisher-weighted KV-cache eviction, quantization and low rank, against StreamingLLM, H2O, SnapKV and KIVI | planned |
+| 4 | `04_mixed_precision` | Geometry-guided bit allocation for weight quantization (RTN / GPTQ), across budgets and models | planned |
+| 5 | `05_distillation` | Forward, reverse and skew KL for distilling small students, with per-token curvature weights | planned |
+
+## Results so far
+
+All on `Qwen/Qwen2.5-0.5B` on a Kaggle T4, with 95% bootstrap intervals over prompts.
+
+**Experiment 1**
+- **Accuracy of the quadratic form.** It matches the exact KL within ±25% up to a predicted KL of $10^{-3}$ on layer 0,
+  and up to $10^{-2}$ on layers 9–18.
+- **Low rank.** The effective rank of $K_l$ is about 5 on layers 0–14 and rises to 17 on the last layer, against a
+  state of ~39k numbers.
+- **Anisotropy.** At equal norm, a step inside the top-16 eigenvectors changes the prediction $3.4 \cdot 10^4$ times
+  more than a step orthogonal to them.
+- **Quantization.** For 4-bit rounding of 168 weight matrices, $\tfrac12\delta^\top K\delta$ ranks the real damage
+  with Spearman 0.997. The squared error $\|\delta\|^2$ reaches 0.70.
+
+**Experiment 2**
+- **What CMA-ES learns.** Starting from $C = I$, CMA-ES makes its covariance markedly more like $K^{-1}$. At the
+  point where it stops, the curvature it has not yet absorbed is at the level reached on an exact quadratic
+  (log10 condition ≈ 1.3–1.6).
+- **Warm start.** Starting from $K^{-1}$ saves 22% of the evaluations; starting from $K$ itself costs 142% more.
+- **Changing the model's answer.** Searching in the top eigenvectors of $K$ finds a change of the top token with a
+  17% smaller KL than PCA or random subspaces. The analytic step in the metric $K$ is as good as CMA-ES.
+
+## Shared protocol
+
+- **Models.** Small open models (up to ~1B parameters) that fit a 16 GB GPU in fp32. The default is
+  `Qwen/Qwen2.5-0.5B`; SmolLM2, Qwen3 and Llama-3.2 also work.
+- **Data.** Contexts are random windows of the WikiText-2 *test* split. Anything that is fitted is fitted on separate
+  data.
+- **Statistics.** Methods are compared **paired** on the same problems, as the mean log-ratio with a 95% bootstrap
+  interval. A method is called better only when the whole interval is on its side. Success rates come with Wilson
+  intervals.
+- **Hypotheses** are written in the notebook before the run. Every verdict and number is printed by code from that
+  run; no text cell states a result.
+- **Precision.** Exact KLs are computed in float64. A float32 softmax over a 150k-token vocabulary is not normalised
+  precisely enough for KLs below $10^{-5}$.
+
+## Running
+
+Every notebook is self-contained: all code is inside, and nothing is imported from this repository.
+
+On **Kaggle**:
+1. Upload the notebook.
+2. Set **Accelerator → GPU T4 x2** and **Internet → On**.
+3. Run **Save Version → Save & Run All**.
+
+The `default` preset takes about an hour. A larger `large` preset and a `smoke` preset (which only checks that the
+code runs) are selected with an environment variable named in each notebook.
+
+**Locally:**
+
+```bash
+pip install -r requirements.txt
+jupyter lab
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
