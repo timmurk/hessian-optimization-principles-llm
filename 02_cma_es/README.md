@@ -51,7 +51,7 @@ In total: 6 contexts × 3 layers × 4 distances × 4 starts × 2 seeds = 576 run
 
 ![Learning K](figures/learning_K.png)
 
-*Left:* log10 cond$(C^{1/2}H^{\ast}C^{1/2})$ along the run, start $C = I$, median and interquartile range; dashed line:
+*Left:* $\log_{10}\mathrm{cond}(C^{1/2}H^{\ast}C^{1/2})$ along the run, start $C = I$, median and interquartile range; dashed line:
 the positive control.
 
 *Middle:* the same at the start, and at the end measured against $H^{\ast}$ and against $H_0$.
