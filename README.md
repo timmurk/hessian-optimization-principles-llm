@@ -1,7 +1,9 @@
 # Hessian optimization principles in LLMs
 
 Experiments on the second-order geometry of language-model predictions. They accompany the paper
-*Predictive Geometry of Hidden Trajectories in Transformers*.
+*Predictive Geometry of Hidden Trajectories in Transformers* (Mudarisov, Burtsev, Petrova, State; NeurIPS 2026):
+[arXiv](https://arxiv.org/abs/2609.37717) · [OpenReview](https://openreview.net/forum?id=2abHWd81WV) ·
+[code of the paper](https://github.com/timmurk/Predictive-Geometry-of-Hidden-Trajectories-in-Transformers).
 
 Move a hidden state $h_l$ at layer $l$ by a small vector $v$. To second order, the next-token distribution changes by
 
@@ -108,6 +110,22 @@ code runs) are selected with an environment variable named in each notebook.
 ```bash
 pip install -r requirements.txt
 jupyter lab
+```
+
+Each experiment's README has **Open in Kaggle** and **Open in Colab** buttons. The notebooks were written for Kaggle's
+two T4 GPUs; on Colab, with one GPU, the teacher and the student of experiment 5 share it, which needs more memory.
+
+## Citation
+
+If you use these experiments, please cite the paper:
+
+```bibtex
+@inproceedings{mudarisov2026predictive,
+  title     = {Predictive Geometry of Hidden Trajectories in Transformers},
+  author    = {Mudarisov, Timur and Burtsev, Mikhail and Petrova, Tatiana and State, Radu},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026}
+}
 ```
 
 ## License

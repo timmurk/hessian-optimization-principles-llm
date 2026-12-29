@@ -1,5 +1,7 @@
 # 5. Distillation losses
 
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/timmurk/hessian-optimization-principles-llm/blob/main/05_distillation/kd_losses.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/timmurk/hessian-optimization-principles-llm/blob/main/05_distillation/kd_losses.ipynb)
+
 Notebook: [`kd_losses.ipynb`](kd_losses.ipynb). Six token-level divergences between teacher and student are written from
 scratch, compared on a toy problem, and then used to distill `Qwen2.5-1.5B-Instruct` into `Qwen2.5-0.5B-Instruct`
 on chat data.

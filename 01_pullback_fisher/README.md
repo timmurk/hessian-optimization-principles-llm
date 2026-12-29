@@ -1,5 +1,7 @@
 # 1. The pullback Fisher operator
 
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/timmurk/hessian-optimization-principles-llm/blob/main/01_pullback_fisher/pullback_fisher.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/timmurk/hessian-optimization-principles-llm/blob/main/01_pullback_fisher/pullback_fisher.ipynb)
+
 Notebook: [`pullback_fisher.ipynb`](pullback_fisher.ipynb). Everything is written from scratch in PyTorch: a forward
 pass that can restart from any layer, the matrix-free operator, the spectrum, the token scores and the comparisons.
 

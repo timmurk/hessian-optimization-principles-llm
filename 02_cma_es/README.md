@@ -1,5 +1,7 @@
 # 2. CMA-ES and the pullback Fisher operator
 
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/timmurk/hessian-optimization-principles-llm/blob/main/02_cma_es/cma_es.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/timmurk/hessian-optimization-principles-llm/blob/main/02_cma_es/cma_es.ipynb)
+
 Notebook: [`cma_es.ipynb`](cma_es.ipynb).
 
 **CMA-ES** is a derivative-free optimiser. It samples candidates from a Gaussian $\mathcal N(m, \sigma^2 C)$ and

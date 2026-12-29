@@ -1,5 +1,7 @@
 # 3. What in the KV cache does the model actually need?
 
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/timmurk/hessian-optimization-principles-llm/blob/main/03_kv_cache/kv_cache.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/timmurk/hessian-optimization-principles-llm/blob/main/03_kv_cache/kv_cache.ipynb)
+
 Notebook: [`kv_cache.ipynb`](kv_cache.ipynb).
 
 During generation a transformer keeps the keys and values of every past token, in every layer and head. For long

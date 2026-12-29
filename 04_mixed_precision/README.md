@@ -1,5 +1,7 @@
 # 4. Which weights can be stored in 4 bits?
 
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/timmurk/hessian-optimization-principles-llm/blob/main/04_mixed_precision/mixed_precision.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/timmurk/hessian-optimization-principles-llm/blob/main/04_mixed_precision/mixed_precision.ipynb)
+
 Notebook: [`mixed_precision.ipynb`](mixed_precision.ipynb).
 
 Rounding every weight matrix of a model to 4 bits saves memory and costs quality. With a few extra bits on average

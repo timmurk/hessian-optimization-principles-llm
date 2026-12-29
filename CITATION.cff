@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use these experiments, please cite the paper below."
+title: "Hessian optimization principles in LLMs"
+type: software
+authors:
+  - family-names: Mudarisov
+    given-names: Timur
+repository-code: "https://github.com/timmurk/hessian-optimization-principles-llm"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Predictive Geometry of Hidden Trajectories in Transformers"
+  authors:
+    - family-names: Mudarisov
+      given-names: Timur
+    - family-names: Burtsev
+      given-names: Mikhail
+    - family-names: Petrova
+      given-names: Tatiana
+    - family-names: State
+      given-names: Radu
+  collection-title: "Advances in Neural Information Processing Systems"
+  year: 2026
+  url: "https://arxiv.org/abs/2609.37717"
