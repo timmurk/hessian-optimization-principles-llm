@@ -22,7 +22,7 @@ strongly. It is never built as a matrix: everything here only needs products $K_
 `vjp`.
 
 This repository asks where that Hessian is useful in practice. Uses so far: probing, pruning, quantization,
-derivative-free search, KV-cache compression and distillation. Each directory is one experiment with a
+derivative-free search, KV-cache compression, distillation and the analysis of RL post-training. Each directory is one experiment with a
 self-contained notebook and a README that shows the figures of a finished run.
 
 ## Experiments
@@ -34,10 +34,12 @@ self-contained notebook and a README that shows the figures of a finished run.
 | 3 | [`03_kv_cache`](03_kv_cache) | What the predictions need from the KV cache: Fisher-weighted eviction, quantization and low rank, against StreamingLLM, H2O, SnapKV and KIVI | exploratory results (4 documents, no intervals) |
 | 4 | [`04_mixed_precision`](04_mixed_precision) | Which weight matrices to keep in 8 bits: bit allocation by $\tfrac12\delta^\top K\delta$ against simpler rules, across budgets | results (RTN, one model) |
 | 5 | [`05_distillation`](05_distillation) | Forward, reverse and skew KL for distilling small students; later with per-token curvature weights | first run: training failed, being fixed |
+| 6 | [`06_rl_geometry`](06_rl_geometry) | Where RL and SFT checkpoints move the hidden states relative to what the prediction sees, and whether that explains RL's Razor | results (5 public checkpoints; 5 more pending a rerun) |
 
 ## Results so far
 
-All on `Qwen/Qwen2.5-0.5B` on a Kaggle T4, with 95% bootstrap intervals over prompts.
+All on `Qwen/Qwen2.5-0.5B` (experiment 6: checkpoints of that size) on a Kaggle T4, with 95% bootstrap intervals
+over prompts.
 
 **Experiment 1**
 - **Accuracy of the quadratic form.** It matches the exact KL within ±25% up to a predicted KL of $10^{-3}$ on layer 0,
@@ -78,6 +80,14 @@ All on `Qwen/Qwen2.5-0.5B` on a Kaggle T4, with 95% bootstrap intervals over pro
 - **First distillation run.** Distilling Qwen2.5-1.5B into Qwen2.5-0.5B made the student *worse* with every loss
   (GSM8K 30% → 3–24%). The distillation term did not decrease during training, so the training setup is at fault,
   not the losses. The run is kept as it is, and the fix is next.
+
+**Experiment 6** (public checkpoints, not matched for accuracy)
+- **Visible shifts.** On late layers every tuned model moves the hidden state along directions the base's prediction
+  sees: 3–26 times more than a random direction of the same norm. The two GRPO models move it the most.
+- **RL's Razor.** In a reproduction of RL's Razor, GRPO reaches a higher GSM8K accuracy than SFT (42% vs 36%) with the
+  same output change on the task and a 9.5 times smaller KL on general text.
+- **Prediction of the output change.** At the input of the last block, $\tfrac12\Delta h^\top K\Delta h$ ranks the
+  exact KL to the base with Spearman 0.86–0.99, over seven orders of magnitude.
 
 ## Shared protocol
 
