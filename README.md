@@ -22,7 +22,7 @@ strongly. It is never built as a matrix: everything here only needs products $K_
 `vjp`.
 
 This repository asks where that Hessian is useful in practice. Uses so far: probing, pruning, quantization,
-derivative-free search, KV-cache compression, distillation and the analysis of RL post-training. Each directory is one experiment with a
+derivative-free search, KV-cache compression, GPTQ quantization, distillation and the analysis of RL post-training. Each directory is one experiment with a
 self-contained notebook and a README that shows the figures of a finished run.
 
 ## Experiments
@@ -35,6 +35,7 @@ self-contained notebook and a README that shows the figures of a finished run.
 | 4 | [`04_mixed_precision`](04_mixed_precision) | Which weight matrices to keep in 8 bits: bit allocation by $\tfrac12\delta^\top K\delta$ against simpler rules, across budgets | results (RTN, one model) |
 | 5 | [`05_distillation`](05_distillation) | Forward, reverse and skew KL for distilling small students; later with per-token curvature weights | first run: training failed, being fixed |
 | 6 | [`06_rl_geometry`](06_rl_geometry) | Where RL and SFT checkpoints move the hidden states relative to what the prediction sees, and whether that explains RL's Razor | results (5 public checkpoints; 5 more pending a rerun) |
+| 7 | [`07_fisher_gptq`](07_fisher_gptq) | GPTQ with a Hessian weighted by the pullback Fisher (token- and channel-weighted), against plain GPTQ and a GuidedQuant-style empirical Fisher | results (one model, 4 and 3 bits) |
 
 ## Results so far
 
@@ -88,6 +89,14 @@ over prompts.
   same output change on the task and a 9.5 times smaller KL on general text.
 - **Prediction of the output change.** At the input of the last block, $\tfrac12\Delta h^\top K\Delta h$ ranks the
   exact KL to the base with Spearman 0.86–0.99, over seven orders of magnitude.
+
+**Experiment 7**
+- **4 bits.** Weighting GPTQ's Hessian by the Fisher lowers perplexity by about 1% on WikiText-2 and C4 for every
+  weighted variant.
+- **3 bits.** Only the sampled-label Fisher with channel groups beats plain GPTQ on both sets: −4.6% and −2.3%. It
+  also beats a GuidedQuant-style empirical Fisher by about 2%.
+- **Control.** The same token weights shuffled over tokens make GPTQ worse, so the gain comes from which tokens are
+  weighted.
 
 ## Shared protocol
 
