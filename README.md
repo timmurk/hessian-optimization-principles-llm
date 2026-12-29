@@ -29,7 +29,7 @@ self-contained notebook and a README that shows the figures of a finished run.
 |---|---|---|---|
 | 1 | [`01_pullback_fisher`](01_pullback_fisher) | How good is $\tfrac12 v^\top K v$ as a KL predictor, how low is the rank of $K$, which tokens the prediction reads from, and can $K$ rank token updates and quantization errors? | results |
 | 2 | [`02_cma_es`](02_cma_es) | Does CMA-ES, which estimates an inverse Hessian from samples alone, rediscover $K$? Does starting it from $K^{-1}$ help? | results |
-| 3 | `03_kv_cache` | Fisher-weighted KV-cache eviction, quantization and low rank, against StreamingLLM, H2O, SnapKV and KIVI | planned |
+| 3 | [`03_kv_cache`](03_kv_cache) | What the predictions need from the KV cache: Fisher-weighted eviction, quantization and low rank, against StreamingLLM, H2O, SnapKV and KIVI | exploratory results (4 documents, no intervals) |
 | 4 | [`04_mixed_precision`](04_mixed_precision) | Which weight matrices to keep in 8 bits: bit allocation by $\tfrac12\delta^\top K\delta$ against simpler rules, across budgets | results (RTN, one model) |
 | 5 | [`05_distillation`](05_distillation) | Forward, reverse and skew KL for distilling small students; later with per-token curvature weights | first run: training failed, being fixed |
 
@@ -54,6 +54,14 @@ All on `Qwen/Qwen2.5-0.5B` on a Kaggle T4, with 95% bootstrap intervals over pro
 - **Warm start.** Starting from $K^{-1}$ saves 22% of the evaluations; starting from $K$ itself costs 142% more.
 - **Changing the model's answer.** Searching in the top eigenvectors of $K$ finds a change of the top token with a
   17% smaller KL than PCA or random subspaces. The analytic step in the metric $K$ is as good as CMA-ES.
+
+**Experiment 3** (exploratory, 4 documents)
+- **Where the curvature is.** One prediction depends on 1–2 directions of the 5.5M numbers in the cache. Values carry
+  87% of the curvature, and the attention sink alone 69%.
+- **Quantization.** Allocating 2 or 4 bits per head by $\tfrac12\delta^\top K\delta$ (Spearman 0.97 with the
+  exact damage) gives a 38% lower KL than uniform 3-bit KIVI.
+- **Eviction.** The curvature of the future predictions is twice as good as H2O, but estimated from a short window it
+  loses to H2O. On pass-key retrieval it fails completely, where SnapKV succeeds.
 
 **Experiment 4**
 - **Accuracy of the score.** Rounding one unit to 4 bits, $\tfrac12\delta^\top K\delta$ predicts the exact KL with
